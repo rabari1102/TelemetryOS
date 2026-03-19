@@ -1,0 +1,27 @@
+groups:
+  - name: TelemetryOS
+    rules:
+      - alert: KafkaConsumerLagHigh
+        expr: kafka_consumer_group_lag > 10000
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Kafka consumer lag is high"
+          description: "Consumer group {{ $labels.consumergroup }} lag is {{ $value }}"
+
+      - alert: IngestionRateDrop
+        expr: rate(telemetry_messages_ingested_total[5m]) < 100
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Telemetry ingestion rate dropped below 100 msg/s"
+
+      - alert: AlertDeliveryFailureRate
+        expr: rate(alert_delivery_failed_total[5m]) / rate(alert_delivery_total[5m]) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Alert delivery failure rate > 5%"
